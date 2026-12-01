@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0F33">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Meet someone new and play the Driving Connections 9-Hole Bay Challenge at Topgolf.">
+  <title>Driving Connections: 9-Hole Bay Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: "DM Sans", system-ui, Arial, sans-serif;
+      color: #0A0F33;
+      background: #F2F7FF;
+      --surface: #FFFFFF;
+      --text: #0A0F33;
+      --muted: #44526A;
+      --border: #CBD4DE;
+      --accent: #0960FB;
+      --selected: #F2F7FF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+    .wrap { width: min(100%, 620px); margin-inline: auto; }
+    header {
+      position: relative;
+      overflow: hidden;
+      background: #0A0F33;
+      color: white;
+      padding: calc(28px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 32px max(24px, env(safe-area-inset-left));
+    }
+    .hero-copy { position: relative; z-index: 1; }
+    .wordmark { color: #4D8DFF; font-size: 30px; font-weight: 800; letter-spacing: -1.5px; }
+    .eyebrow { margin: 30px 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #C5D5F5; }
+    h1 { margin: 0; max-width: 340px; font-size: clamp(29px, 7.5vw, 40px); line-height: 1.08; letter-spacing: -1px; font-weight: 800; }
+    .subtitle { margin: 12px 0 0; color: #4D8DFF; font-size: 13px; font-weight: 800; letter-spacing: 1.8px; }
+    .target { position: absolute; width: 235px; height: 235px; top: -34px; right: -69px; opacity: .8; pointer-events: none; }
+    main { padding: 24px max(20px, env(safe-area-inset-right)) 32px max(20px, env(safe-area-inset-left)); }
+    .intro { margin: 0 0 20px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .details { display: flex; gap: 12px; margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 700; }
+    .name { flex: 1; min-width: 0; }
+    .bay { width: 96px; }
+    .optional { color: var(--muted); font-size: 11px; font-weight: 400; }
+    input {
+      width: 100%; min-height: 48px; margin-top: 7px; padding: 12px;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--text); font-size: 16px;
+    }
+    .progress-card, .celebration {
+      padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface);
+    }
+    .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .progress-heading p { margin: 0; font-size: 18px; font-weight: 800; }
+    .progress-heading span { color: var(--muted); font-size: 12px; }
+    .segments { display: flex; gap: 6px; margin-top: 15px; }
+    .segments span { flex: 1; height: 7px; border-radius: 8px; background: var(--border); }
+    .segments .filled { background: #4D8DFF; }
+    .celebration { margin-top: 16px; border-color: var(--accent); background: var(--selected); }
+    .celebration h2 { margin: 0 0 8px; font-size: 20px; }
+    .celebration p { margin: 0; color: var(--muted); line-height: 1.6; }
+    .course-heading { margin: 28px 0 12px; font-size: 12px; letter-spacing: 1.8px; color: var(--muted); }
+    .holes { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .hole {
+      display: flex; align-items: center; gap: 14px; width: 100%; min-height: 100px;
+      padding: 18px 16px; text-align: left; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; cursor: pointer;
+      box-shadow: 0 3px 12px rgb(10 15 51 / 3%);
+    }
+    .hole[aria-checked="true"] { border-color: var(--accent); background: var(--selected); }
+    .number {
+      display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px;
+      border-radius: 50%; background: #0960FB; color: white; font-size: 15px; font-weight: 800;
+    }
+    .hole-copy { flex: 1; }
+    .hole-title { display: block; font-size: 16px; font-weight: 800; }
+    .hole-description { display: block; margin-top: 5px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .checkbox {
+      display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px;
+      border: 2px solid var(--border); border-radius: 8px;
+    }
+    .checkbox svg { width: 18px; height: 18px; visibility: hidden; }
+    .hole[aria-checked="true"] .checkbox { background: #0960FB; border-color: #0960FB; }
+    .hole[aria-checked="true"] .checkbox svg { visibility: visible; }
+    footer {
+      background: #0A0F33; color: white; text-align: center;
+      padding: 28px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    }
+    footer p { margin: 0 auto 16px; max-width: 280px; font-size: 16px; line-height: 1.6; font-weight: 600; }
+    #reset { min-height: 44px; padding: 10px 18px; border: 1px solid #6F80A7; border-radius: 10px; background: transparent; color: #DCE7FF; font-size: 12px; cursor: pointer; }
+    #reset:focus-visible { outline-color: #4D8DFF; }
+    .storage-note { margin: 16px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+    @media (prefers-color-scheme: dark) {
+      :root { background: #10172B; color: #EDF3FF; --surface: #1A2440; --text: #EDF3FF; --muted: #C0CCE0; --border: #53617A; --accent: #4D8DFF; --selected: #1A3055; }
+    }
+    @media (max-width: 360px) {
+      .hole { gap: 10px; padding: 16px 12px; }
+      .number { width: 30px; height: 30px; }
+      .optional { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <svg class="target" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <circle cx="158" cy="92" r="95" fill="#102457" stroke="#2555AB" stroke-width="2"/>
+      <circle cx="158" cy="92" r="72" fill="#163578" stroke="#3876DB" stroke-width="2"/>
+      <circle cx="158" cy="92" r="49" fill="#1D4AA0" stroke="#4D8DFF" stroke-width="2"/>
+      <circle cx="158" cy="92" r="26" fill="#0960FB" stroke="#78AAFF" stroke-width="2"/>
+      <path d="M8 223Q-8 92 158 92" stroke="#A8C8FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7"/>
+      <circle cx="158" cy="92" r="10" fill="white"/>
+      <circle cx="155" cy="89" r="1.2" fill="#CBD4DE"/>
+      <circle cx="161" cy="91" r="1.2" fill="#CBD4DE"/>
+      <circle cx="157" cy="96" r="1.2" fill="#CBD4DE"/>
+    </svg>
+    <div class="wrap hero-copy">
+      <!-- Replace this text wordmark with your real logo here. -->
+      <div class="wordmark">slalom</div>
+      <p class="eyebrow">GOOD COMPANY. GREAT SHOTS.</p>
+      <h1>DRIVING<br>CONNECTIONS</h1>
+      <p class="subtitle">9-HOLE BAY CHALLENGE</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="intro">Nine little challenges. A whole lot of connections. Tap each hole as you go — no pen needed.</p>
+    <div class="details">
+      <label class="name" for="name">Name <span class="optional">(optional)</span>
+        <input id="name" type="text" autocomplete="name" maxlength="100">
+      </label>
+      <label class="bay" for="bay">Bay <span class="optional">(optional)</span>
+        <input id="bay" type="number" inputmode="numeric" min="1" step="1">
+      </label>
+    </div>
+    <section class="progress-card" aria-label="Course progress">
+      <div class="progress-heading">
+        <p id="progress" role="status" aria-live="polite" aria-atomic="true">0 of 9 holes</p>
+        <span>YOUR SCORECARD</span>
+      </div>
+      <div class="segments" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+    <section id="celebration" class="celebration" role="status" hidden>
+      <h2>You played the full course!</h2>
+      <p>All 9 holes complete. You're in the running for a prize, so keep this screen handy.</p>
+    </section>
+    <h2 class="course-heading">THE COURSE · TAP TO CHECK OFF</h2>
+    <ol class="holes" id="holes" aria-label="Nine hole challenges"></ol>
+    <noscript><p>Please enable JavaScript to use and save your digital scorecard.</p></noscript>
+    <p id="storage-note" class="storage-note" role="status" hidden>Saving isn't available in this browser. You can still play, but keep this page open to retain your card.</p>
+  </main>
+  <footer>
+    <p>Meet someone new. Take a swing. Have fun out there.</p>
+    <button id="reset" type="button">Reset my card</button>
+  </footer>
+  <script>
+    (() => {
+      "use strict";
+      const storageKey = "driving-connections-scorecard";
+      const challenges = [
+        ["Pick a Name", "Pick a team name for your bay or a nickname for yourself."],
+        ["Give It a Shot", "Hit any Topgolf target."],
+        ["First Swing", "Get a first-time player to take a swing."],
+        ["Bay Photo", "Take a photo with your whole bay."],
+        ["New Connection", "Meet someone you did not know before tonight."],
+        ["First Timer", "Find someone at their first re:Invent."],
+        ["Call Your Shot", "Name your target before you swing, then hit it."],
+        ["Trick Shot", "Attempt a wild trick shot. Behind the back totally counts!"],
+        ["Cheer Squad", "Celebrate someone else's shot."]
+      ];
+      const nameInput = document.getElementById("name");
+      const bayInput = document.getElementById("bay");
+      const storageNote = document.getElementById("storage-note");
+      const progress = document.getElementById("progress");
+      const celebration = document.getElementById("celebration");
+      const segments = document.querySelectorAll(".segments span");
+      let completed = challenges.map(() => false);
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved === "object") {
+          nameInput.value = typeof saved.name === "string" ? saved.name.slice(0, 100) : "";
+          bayInput.value = typeof saved.bay === "string" ? saved.bay : "";
+          if (Array.isArray(saved.completed)) {
+            completed = challenges.map((_, index) => saved.completed[index] === true);
+          }
+        }
+      } catch {
+        storageNote.hidden = false;
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({
+            name: nameInput.value,
+            bay: bayInput.value,
+            completed
+          }));
+          storageNote.hidden = true;
+        } catch {
+          storageNote.hidden = false;
+        }
+      }
+
+      const buttons = challenges.map(([title, description], index) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hole";
+        button.setAttribute("role", "checkbox");
+        button.setAttribute("aria-labelledby", `hole-title-${index}`);
+        button.setAttribute("aria-describedby", `hole-description-${index}`);
+        button.innerHTML = `
+          <span class="number" aria-hidden="true">${index + 1}</span>
+          <span class="hole-copy">
+            <span class="hole-title" id="hole-title-${index}">${title}</span>
+            <span class="hole-description" id="hole-description-${index}">${description}</span>
+          </span>
+          <span class="checkbox" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>`;
+        button.addEventListener("click", () => {
+          completed[index] = !completed[index];
+          render();
+          save();
+        });
+        item.append(button);
+        document.getElementById("holes").append(item);
+        return button;
+      });
+
+      function render() {
+        const count = completed.filter(Boolean).length;
+        buttons.forEach((button, index) => button.setAttribute("aria-checked", String(completed[index])));
+        segments.forEach((segment, index) => segment.classList.toggle("filled", index < count));
+        progress.textContent = `${count} of 9 holes`;
+        celebration.hidden = count !== challenges.length;
+      }
+
+      nameInput.addEventListener("input", save);
+      bayInput.addEventListener("input", save);
+      document.getElementById("reset").addEventListener("click", () => {
+        if (!window.confirm("Reset your card? This will clear your name, bay, and all completed holes.")) return;
+        completed = challenges.map(() => false);
+        nameInput.value = "";
+        bayInput.value = "";
+        render();
+        save();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
