@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0F33">
+  <title>Driving Connections: 9-Hole Bay Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #0A0F33;
+      --bright-blue: #4D8DFF;
+      --brand-blue: #0960FB;
+      --background: #F2F7FF;
+      --card: #FFFFFF;
+      --text: #121A31;
+      --muted: #44526A;
+      --border: #CBD4DE;
+      --focus: #FFCC4D;
+      --shadow: 0 10px 28px rgba(10, 15, 51, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--background);
+      color: var(--text);
+      font-family: "DM Sans", system-ui, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input { font: inherit; }
+
+    .site-header {
+      position: relative;
+      overflow: hidden;
+      min-height: 218px;
+      padding: calc(24px + env(safe-area-inset-top)) 22px 30px;
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    .wordmark {
+      display: inline-block;
+      margin-bottom: 30px;
+      color: var(--bright-blue);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+
+    .site-header h1 {
+      max-width: 540px;
+      margin: 0;
+      font-size: clamp(2rem, 9.5vw, 3.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.055em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--bright-blue);
+      font-size: clamp(0.9rem, 4vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: 0.11em;
+    }
+
+    .target-art {
+      position: absolute;
+      z-index: 1;
+      top: -32px;
+      right: -72px;
+      width: 235px;
+      height: 235px;
+      opacity: 0.98;
+      pointer-events: none;
+    }
+
+    main {
+      width: min(100%, 720px);
+      margin: 0 auto;
+      padding: 22px 16px 34px;
+    }
+
+    .player-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      box-shadow: 0 4px 14px rgba(10, 15, 51, 0.04);
+    }
+
+    input:focus-visible {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 4px rgba(9, 96, 251, 0.18);
+    }
+
+    .progress-card,
+    .celebration {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-card {
+      padding: 17px;
+      margin-bottom: 16px;
+    }
+
+    .progress-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .progress-heading strong {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-heading span {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+    }
+
+    .segment {
+      height: 9px;
+      border-radius: 999px;
+      background: #DFE6EF;
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+
+    .segment.filled {
+      background: var(--brand-blue);
+      transform: translateY(-1px);
+    }
+
+    .celebration {
+      display: none;
+      margin-bottom: 16px;
+      padding: 18px;
+      border-color: var(--bright-blue);
+      background: linear-gradient(135deg, #FFFFFF 0%, #EAF2FF 100%);
+    }
+
+    .celebration.visible {
+      display: block;
+      animation: reveal 400ms ease-out both;
+    }
+
+    .celebration h2 {
+      margin: 0 0 5px;
+      color: var(--brand-blue);
+      font-size: 1.15rem;
+      letter-spacing: -0.025em;
+    }
+
+    .celebration p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .challenge-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .challenge {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 38px;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      min-height: 86px;
+      padding: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(10, 15, 51, 0.045);
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .challenge:hover { border-color: #9BBFFF; }
+    .challenge:active { transform: scale(0.99); }
+
+    .challenge:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .challenge[aria-checked="true"] {
+      border-color: var(--brand-blue);
+      background: #F8FBFF;
+      box-shadow: 0 8px 22px rgba(9, 96, 251, 0.11);
+    }
+
+    .hole-number {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 5px rgba(255,255,255,0.17);
+    }
+
+    .challenge-copy strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .challenge-copy span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+
+    .check-ui {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      justify-self: end;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      color: transparent;
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .challenge[aria-checked="true"] .check-ui {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue);
+      color: #fff;
+      transform: rotate(-2deg) scale(1.03);
+    }
+
+    .site-footer {
+      padding: 25px 18px calc(25px + env(safe-area-inset-bottom));
+      background: var(--navy);
+      color: #fff;
+      text-align: center;
+    }
+
+    .site-footer p {
+      margin: 0 0 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .reset-button {
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,0.42);
+      border-radius: 999px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .reset-button:hover { background: rgba(255,255,255,0.1); }
+    .reset-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (min-width: 600px) {
+      .site-header { padding-left: 32px; padding-right: 32px; }
+      main { padding: 28px 24px 42px; }
+      .challenge { padding: 17px 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --background: #070B20;
+        --card: #111735;
+        --text: #F5F7FF;
+        --muted: #B7C2D8;
+        --border: #35405E;
+        --shadow: 0 12px 30px rgba(0,0,0,0.3);
+      }
+
+      input { background: #111735; }
+      .segment { background: #303A58; }
+      .challenge[aria-checked="true"] { background: #101D43; }
+      .celebration { background: linear-gradient(135deg, #111735 0%, #13234F 100%); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <!-- Swap this text wordmark for a real logo image or inline SVG when available. -->
+      <div class="wordmark" aria-label="Slalom">slalom</div>
+      <h1>DRIVING<br>CONNECTIONS</h1>
+      <p class="subtitle">9-HOLE BAY CHALLENGE</p>
+    </div>
+
+    <svg class="target-art" viewBox="0 0 240 240" aria-hidden="true">
+      <path d="M16 172 C54 118, 83 105, 121 101" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 10" opacity="0.75"/>
+      <circle cx="177" cy="72" r="92" fill="#183274"/>
+      <circle cx="177" cy="72" r="72" fill="#0960FB"/>
+      <circle cx="177" cy="72" r="51" fill="#4D8DFF"/>
+      <circle cx="177" cy="72" r="30" fill="#0A0F33"/>
+      <circle cx="177" cy="72" r="13" fill="#FFFFFF"/>
+      <circle cx="173" cy="68" r="2" fill="#CBD4DE"/>
+      <circle cx="181" cy="75" r="2" fill="#CBD4DE"/>
+      <circle cx="176" cy="79" r="1.6" fill="#CBD4DE"/>
+    </svg>
+  </header>
+
+  <main>
+    <section class="player-fields" aria-label="Player details">
+      <label>
+        Name
+        <input id="playerName" type="text" autocomplete="name" placeholder="Optional">
+      </label>
+      <label>
+        Bay
+        <input id="bayNumber" type="number" min="1" inputmode="numeric" placeholder="#">
+      </label>
+    </section>
+
+    <section class="progress-card" aria-labelledby="progressText">
+      <div class="progress-heading">
+        <strong id="progressText" aria-live="polite">0 of 9 holes</strong>
+        <span>Complete the course</span>
+      </div>
+      <div class="segments" aria-hidden="true">
+        <span class="segment"></span><span class="segment"></span><span class="segment"></span>
+        <span class="segment"></span><span class="segment"></span><span class="segment"></span>
+        <span class="segment"></span><span class="segment"></span><span class="segment"></span>
+      </div>
+    </section>
+
+    <section id="celebration" class="celebration" aria-live="polite">
+      <h2>You played the full course!</h2>
+      <p>All 9 holes complete. You're in the running for a prize, so keep this screen handy.</p>
+    </section>
+
+    <section class="challenge-list" aria-label="Nine challenge holes">
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="0">
+        <span class="hole-number">1</span><span class="challenge-copy"><strong>Pick a Name</strong><span>Pick a team name for your bay or a nickname for yourself.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="1">
+        <span class="hole-number">2</span><span class="challenge-copy"><strong>Give It a Shot</strong><span>Hit any Topgolf target.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="2">
+        <span class="hole-number">3</span><span class="challenge-copy"><strong>First Swing</strong><span>Get a first-time player to take a swing.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="3">
+        <span class="hole-number">4</span><span class="challenge-copy"><strong>Bay Photo</strong><span>Take a photo with your whole bay.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="4">
+        <span class="hole-number">5</span><span class="challenge-copy"><strong>New Connection</strong><span>Meet someone you did not know before tonight.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="5">
+        <span class="hole-number">6</span><span class="challenge-copy"><strong>First Timer</strong><span>Find someone at their first re:Invent.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="6">
+        <span class="hole-number">7</span><span class="challenge-copy"><strong>Call Your Shot</strong><span>Name your target before you swing, then hit it.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="7">
+        <span class="hole-number">8</span><span class="challenge-copy"><strong>Trick Shot</strong><span>Attempt a wild trick shot. Behind the back totally counts!</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+      <button class="challenge" type="button" role="checkbox" aria-checked="false" data-hole="8">
+        <span class="hole-number">9</span><span class="challenge-copy"><strong>Cheer Squad</strong><span>Celebrate someone else's shot.</span></span><span class="check-ui" aria-hidden="true">✓</span>
+      </button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Meet someone new. Take a swing. Have fun out there.</p>
+    <button id="resetButton" class="reset-button" type="button">Reset my card</button>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'drivingConnections9HoleCard';
+      const challengeButtons = Array.from(document.querySelectorAll('.challenge'));
+      const segments = Array.from(document.querySelectorAll('.segment'));
+      const progressText = document.getElementById('progressText');
+      const celebration = document.getElementById('celebration');
+      const playerName = document.getElementById('playerName');
+      const bayNumber = document.getElementById('bayNumber');
+      const resetButton = document.getElementById('resetButton');
+
+      const state = {
+        name: '',
+        bay: '',
+        completed: Array(9).fill(false)
+      };
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (!saved || typeof saved !== 'object') return;
+          state.name = typeof saved.name === 'string' ? saved.name : '';
+          state.bay = typeof saved.bay === 'string' ? saved.bay : '';
+          if (Array.isArray(saved.completed) && saved.completed.length === 9) {
+            state.completed = saved.completed.map(Boolean);
+          }
+        } catch (error) {
+          // Storage may be unavailable or contain invalid data. The app still works in memory.
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          // Storage may be blocked. Keep the current in-memory experience working.
+        }
+      }
+
+      function render() {
+        const completedCount = state.completed.filter(Boolean).length;
+
+        challengeButtons.forEach((button, index) => {
+          button.setAttribute('aria-checked', String(state.completed[index]));
+        });
+
+        segments.forEach((segment, index) => {
+          segment.classList.toggle('filled', index < completedCount);
+        });
+
+        progressText.textContent = `${completedCount} of 9 holes`;
+        celebration.classList.toggle('visible', completedCount === 9);
+        celebration.setAttribute('aria-hidden', String(completedCount !== 9));
+      }
+
+      challengeButtons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          state.completed[index] = !state.completed[index];
+          saveState();
+          render();
+        });
+      });
+
+      playerName.addEventListener('input', () => {
+        state.name = playerName.value;
+        saveState();
+      });
+
+      bayNumber.addEventListener('input', () => {
+        state.bay = bayNumber.value;
+        saveState();
+      });
+
+      resetButton.addEventListener('click', () => {
+        const shouldReset = window.confirm('Clear your name, bay, and all completed holes?');
+        if (!shouldReset) return;
+
+        state.name = '';
+        state.bay = '';
+        state.completed = Array(9).fill(false);
+        playerName.value = '';
+        bayNumber.value = '';
+
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          // Ignore blocked storage and reset the in-memory state.
+        }
+
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      loadState();
+      playerName.value = state.name;
+      bayNumber.value = state.bay;
+      render();
+    })();
+  </script>
+</body>
+</html>
